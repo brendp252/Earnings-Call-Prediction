@@ -75,7 +75,10 @@ void SentimentReader::predict() const {
     } // for word
 
     double posProb = 1.0 / (1.0 + std::exp(negLogOdds));
-    std::cout << "Log-odds: " << -1 * negLogOdds << '\n'
+    std::cout << "Total calls read: " << totalCalls
+              << " (" << totalPosCalls << " positive, "
+              << totalCalls - totalPosCalls << " negative)" << '\n'
+              << "Log-odds: " << -1 * negLogOdds << '\n'
               << "Probability of positive movement: " << posProb << '\n'
               << "Probability of negative movement: " << 1 - posProb << '\n'
               << "Recommendation: ";
