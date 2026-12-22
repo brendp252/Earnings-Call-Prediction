@@ -20,24 +20,30 @@ struct WordCounts {
 
 // SentimentReader class for training/predicting based on earnings call data.
 class SentimentReader {
-public:    
+public:
+    // Reads command-line options.    
     void getOptions(int argc, char** argv);
 
 
+    // Reads in words from earnings call training set.
     void readCalls();
     
 
+    // Predicts price movement following given earnings call.
     void predict() const;
 private:
     void readCall(const std::string& callFile) {
+        // Create valid ifstream for earnings call file
         std::ifstream is(callFile);
         if (is.fail()) printError(Error::InvalidCallFile);
         ++totalCalls;
 
+        // Read in whether call was followed by positive/negative movement
         std::string word;
         is >> word;
         if (word != "Positive" && word != "Negative") printError(Error::InvalidLabel);
 
+        // Read in words into vocab based on positive/negative status
         if (word == "Positive") {
             ++totalPosCalls;
             while (is >> word) {

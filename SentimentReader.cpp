@@ -41,15 +41,18 @@ void SentimentReader::getOptions(int argc, char** argv) {
 
 
 void SentimentReader::readCalls() {
+    // Create valid ifstream for read file
     std::ifstream is(readFile);
     if (is.fail()) printError(Error::InvalidCallFileList);
     
+    // Read in each call in read file
     std::string callFile;
     while (is >> callFile) {
         readCall(callFile);
     } // while
     if (totalCalls == 0) printError(Error::EmptyCallFileList);
 
+    // After reading in all words, pre-compute their (negative) odds
     const int ALPHA = 1; // For Laplace smoothing
     const double NUM_FEATURES = static_cast<double>(vocab.size()); // For Laplace smoothing
     const double LOG_POS_PROD_DENOM = std::log(static_cast<double>(totalPosWords) + ALPHA * NUM_FEATURES);
@@ -63,17 +66,22 @@ void SentimentReader::readCalls() {
 
 
 void SentimentReader::predict() const {
+    // Create valid ifstream for predict file
     std::ifstream is(predictFile);
     if (is.fail()) printError(Error::InvalidCallFile);
 
+    // Get prior odds
     double negLogOdds = std::log(static_cast<double>(totalCalls - totalPosCalls) / static_cast<double>(totalPosCalls));
 
+    // If a word in the predict file is in the training set,
+    // add in its negative log odds
     std::string word;
     while (is >> word) {
         auto it = vocab.find(lowerAndStrip(word));
         if (it != vocab.end()) negLogOdds += it->second.negOdds;
     } // for word
 
+    // Calculate final probability and print prediction information
     double posProb = 1.0 / (1.0 + std::exp(negLogOdds));
     std::cout << "Total calls read: " << totalCalls
               << " (" << totalPosCalls << " positive, "

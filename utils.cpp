@@ -29,19 +29,31 @@ std::string lowerAndStrip(const std::string& str) {
 [[noreturn]] void printError(Error e) {
     if (e == Error::InvalidCallFile) {
         std::cerr << "Could not open call file" << std::endl;
-    } else if (e == Error::InvalidCallFileList) {
+    } // if
+    
+    if (e == Error::InvalidCallFileList) {
         std::cerr << "Could not open list of call files" << std::endl;
-    } else if (e == Error::NoCallFileList) {
+    } // if
+    
+    if (e == Error::NoCallFileList) {
         std::cerr << "Provide list of call files" << std::endl;
-    } else if (e == Error::EmptyCallFileList) {
+    } // if
+    
+    if (e == Error::EmptyCallFileList) {
         std::cerr << "Select training data before predicting" << std::endl;
-    } else if (e == Error::NoPredictFile) {
+    } // if
+    
+    if (e == Error::NoPredictFile) {
         std::cerr << "Provide file to predict" << std::endl;
-    } else if (e == Error::InvalidLabel) {
+    } // if
+    
+    if (e == Error::InvalidLabel) {
         std::cerr << "File must be labeled Positive or Negative" << std::endl;
-    } else if (e == Error::UnknownCLIOption) {
+    } // if
+    
+    if (e == Error::UnknownCLIOption) {
         std::cerr << "Unknown option" << std::endl;
-    } // if-else
+    } // if
 
     exit(1);
 } // printError()
