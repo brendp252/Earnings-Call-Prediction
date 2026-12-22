@@ -5,6 +5,7 @@
 
 #include "utils.hpp"
 #include <fstream>
+#include <unordered_set>
 #include <unordered_map>
 
 
@@ -43,12 +44,20 @@ private:
         is >> word;
         if (word != "Positive" && word != "Negative") printError(Error::InvalidLabel);
 
+        // Stop list for common words that do not reflect sentiment
+        std::unordered_set<std::string> stopList ({
+            "the", "and", "to", "in", "for", "with", "by", "on",
+            "or", "as", "from", "of", "is", "are", "was", "a", 
+            "this", "that", "will", "which", "our", "we",
+            "net", "operating", "business"
+        });
+
         // Read in words into vocab based on positive/negative status
         if (word == "Positive") {
             ++totalPosCalls;
             while (is >> word) {
                 std::string modifiedWord = lowerAndStrip(word);
-                if (!modifiedWord.empty()) {
+                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end()) {
                     ++totalPosWords;
                     vocab[modifiedWord].pos++;
                 } // if
@@ -56,7 +65,7 @@ private:
         } else {
             while (is >> word) {
                 std::string modifiedWord = lowerAndStrip(word);
-                if (!modifiedWord.empty()) {
+                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end()) {
                     ++totalNegWords;
                     vocab[modifiedWord].neg++;
                 } // if
