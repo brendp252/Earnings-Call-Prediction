@@ -46,7 +46,7 @@ private:
         if (word != "Positive" && word != "Negative") printError(Error::InvalidLabel);
 
         // Stop list for common words that do not reflect sentiment
-        std::unordered_set<std::string> stopList ({
+        static const std::unordered_set<std::string> stopList ({
             "the", "and", "to", "in", "for", "with", "by", "on",
             "or", "as", "from", "of", "is", "are", "was", "a", 
             "this", "that", "will", "which", "our", "we",
