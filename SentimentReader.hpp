@@ -9,7 +9,8 @@
 #include <unordered_map>
 
 
-// WordCounts struct for tracking positive/negative counts of a word.
+// WordCounts struct for tracking the number of positive/negative calls
+// that contain a given word.
 // Also tracks negOdds of word being positive/negative given training data.
 // Value type in "vocab" map within SentimentReader class.
 struct WordCounts {
@@ -52,22 +53,29 @@ private:
             "net", "operating", "business"
         });
 
+        // Set to check for duplicates of words within call
+        std::unordered_set<std::string> seen;
+
         // Read in words into vocab based on positive/negative status
         if (word == "Positive") {
             ++totalPosCalls;
             while (is >> word) {
                 std::string modifiedWord = lowerAndStrip(word);
-                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end()) {
+                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end() 
+                    && seen.find(modifiedWord) == seen.end()) {
                     ++totalPosWords;
                     vocab[modifiedWord].pos++;
+                    seen.insert(modifiedWord);
                 } // if
             } // while
         } else {
             while (is >> word) {
                 std::string modifiedWord = lowerAndStrip(word);
-                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end()) {
+                if (!modifiedWord.empty() && stopList.find(modifiedWord) == stopList.end() 
+                    && seen.find(modifiedWord) == seen.end()) {
                     ++totalNegWords;
                     vocab[modifiedWord].neg++;
+                    seen.insert(modifiedWord);
                 } // if
             } // while
         } // if-else
