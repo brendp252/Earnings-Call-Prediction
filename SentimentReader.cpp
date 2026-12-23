@@ -73,12 +73,19 @@ void SentimentReader::predict() const {
     // Get prior odds
     double negLogOdds = std::log(static_cast<double>(totalCalls - totalPosCalls) / static_cast<double>(totalPosCalls));
 
+    // Set to check for duplicates of words within call
+    std::unordered_set<std::string> seen;
+
     // If a word in the predict file is in the training set,
     // add in its negative log odds
     std::string word;
     while (is >> word) {
-        auto it = vocab.find(lowerAndStrip(word));
-        if (it != vocab.end()) negLogOdds += it->second.negOdds;
+        std::string modifiedWord = lowerAndStrip(word);
+        if (seen.find(modifiedWord) == seen.end()) {
+            auto it = vocab.find(modifiedWord);
+            if (it != vocab.end()) negLogOdds += it->second.negOdds;
+            seen.insert(modifiedWord);
+        } // if
     } // for word
 
     // Calculate final probability and print prediction information
