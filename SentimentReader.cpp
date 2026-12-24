@@ -54,6 +54,19 @@ void SentimentReader::readCalls() {
 
     // After reading in all words, pre-compute their (negative) odds
     const int ALPHA = 1; // For Laplace smoothing
+
+    // Prune "rare" words in our vocab
+    const size_t MIN_CALLS = 5;
+    for (auto it = vocab.begin(); it != vocab.end(); ) {
+        if (it->second.pos + it->second.neg < MIN_CALLS) {
+            totalPosWords -= it->second.pos;
+            totalNegWords -= it->second.neg;
+            it = vocab.erase(it);
+        } else {
+            ++it;
+        } // if-else
+    } // for it
+
     const double NUM_FEATURES = static_cast<double>(vocab.size()); // For Laplace smoothing
     const double LOG_POS_PROD_DENOM = std::log(static_cast<double>(totalPosWords) + ALPHA * NUM_FEATURES);
     const double LOG_NEG_PROD_DENOM = std::log(static_cast<double>(totalNegWords) + ALPHA * NUM_FEATURES);
